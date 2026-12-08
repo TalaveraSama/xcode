@@ -91,14 +91,22 @@ step()  { printf '\n%s==> %s%s\n' "$B" "$*" "$NC"; }
 on_error() {
 	local line=$1 cmd=$2
 	printf '\n%s[xx]%s Fallo en la linea %s: %s\n' "$RED" "$NC" "$line" "$cmd" >&2
-	printf '%s    Registro completo: %s%s\n' "$DIM" "$LOG_FILE" "$NC" >&2
+	[[ "$LOG_FILE" != "/dev/null" ]] && \
+		printf '%s    Registro completo: %s%s\n' "$DIM" "$LOG_FILE" "$NC" >&2
 	exit 1
 }
 trap 'on_error $LINENO "$BASH_COMMAND"' ERR
 
-# Duplica toda la salida al log
-mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
-exec > >(tee -a "$LOG_FILE") 2>&1
+# Duplica toda la salida al log. Si no se puede escribir (sin root, disco de
+# solo lectura) se sigue por consola en lugar de abortar: el primer error real
+# que aparezca sera el del requerimiento que falte (root, sistema, etc.).
+LOG_TEE=0
+if [[ $EUID -eq 0 ]] && mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null && { : >>"$LOG_FILE"; } 2>/dev/null; then
+	exec > >(tee -a "$LOG_FILE") 2>&1
+	LOG_TEE=1
+else
+	LOG_FILE="/dev/null"   # sin root: solo consola (require_root avisa mas adelante)
+fi
 
 usage() { sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0; }
 
@@ -280,12 +288,23 @@ install_packages() {
 	step "Instalando paquetes base"
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -qq
-	apt-get install -y -qq ca-certificates curl gnupg lsb-release apt-transport-https \
-		unzip tar git cron psmisc procps htop jq \
-		libapache2-mod-php 2>/dev/null || true
-	apt-get install -y -qq ca-certificates curl gnupg lsb-release unzip tar git cron \
-		psmisc procps htop jq ffmpeg
+	# Imprescindibles: sin ellos no se puede continuar
+	local base=(ca-certificates curl gnupg lsb-release apt-transport-https unzip tar git cron procps)
+	apt-get install -y -qq "${base[@]}" || die "No se pudieron instalar los paquetes base: ${base[*]}"
 	ok "Paquetes base instalados"
+	# Accesorios: si el repositorio no los ofrece (imagenes minimas, mirrors
+	# incompletos) se avisa y se sigue; el panel funciona sin ellos.
+	local extra=(psmisc htop jq ffmpeg) missing=() p
+	for p in "${extra[@]}"; do
+		dpkg -s "$p" >/dev/null 2>&1 && continue
+		apt-get install -y -qq "$p" >/dev/null 2>&1 || missing+=("$p")
+	done
+	if (( ${#missing[@]} )); then
+		warn "No disponibles en el repositorio: ${missing[*]}"
+		warn "El panel arrancara, pero sin esos extras (ffmpeg afecta a la transcodificacion)."
+	else
+		ok "Accesorios instalados (${extra[*]})"
+	fi
 }
 
 install_php() {

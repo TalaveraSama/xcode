@@ -4,11 +4,32 @@ Instalador para Ubuntu 22.04/24.04 (y 20.04) que despliega el panel, la base de
 datos y la pila de streaming desde cero, con marca propia y recursos front-end
 reconstruidos.
 
+## Instalación desde GitHub
+
+Todo el instalador vive en la rama **`arena/293dbda2-xcode`**; `main` solo tiene
+los scripts antiguos. Hay que clonar esa rama explícitamente:
+
 ```bash
-git clone <este-repositorio> /root/xcode && cd /root/xcode
+# En Ubuntu 22.04/24.04 o Debian 12, como root
+apt-get update && apt-get install -y git
+git clone -b arena/293dbda2-xcode https://github.com/TalaveraSama/xcode.git /root/xcode
+cd /root/xcode
 sudo ./installer/install.sh --brand "Mi Marca" --color "#0aa0ff" \
      --domain panel.midominio.com --yes
 ```
+
+Si ya clonaste antes:
+
+```bash
+cd /root/xcode
+git fetch origin arena/293dbda2-xcode
+git checkout arena/293dbda2-xcode
+git pull
+```
+
+Comprobación rápida de que el clon es el bueno: `ls installer/install.sh` debe
+existir. `sudo ./installer/install.sh --help` lista todas las opciones y funciona
+también sin root (no toca el sistema).
 
 Documentación completa: **[docs/README.md](docs/README.md)**.
 Vista previa del tema sin instalar: `installer/preview/panel.html`.

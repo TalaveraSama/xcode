@@ -20,10 +20,34 @@ y qué se ha personalizado respecto al volcado original.
 ## 1. Instalación rápida
 
 ```bash
-# En un Ubuntu 22.04 / 24.04 recién instalado, como root:
-git clone <este-repositorio> /root/xcode
+# En un Ubuntu 22.04 / 24.04 o Debian 12 recién instalado, como root:
+apt-get update && apt-get install -y git
+git clone https://github.com/TalaveraSama/xcode.git /root/xcode
 cd /root/xcode
 sudo ./installer/install.sh --brand "Mi Marca" --color "#0aa0ff" --domain panel.midominio.com
+```
+
+El trabajo de personalización (instalador, esquema, tema, idiomas, herramientas)
+vive en la rama **`arena/293dbda2-xcode`**, no en `main`, que solo tiene los
+scripts antiguos. Para instalarlo hay que clonar esa rama:
+
+```bash
+git clone -b arena/293dbda2-xcode https://github.com/TalaveraSama/xcode.git /root/xcode
+# o, si ya se clonó main:
+git -C /root/xcode fetch origin arena/293dbda2-xcode
+git -C /root/xcode checkout arena/293dbda2-xcode
+```
+
+`git clone` normal (rama por defecto) **no** trae `installer/`: en `main` solo hay
+`balancer*.py` e `install*.py`. Se puede comprobar antes de nada con
+`ls /root/xcode/installer` — si no existe, estás en la rama equivocada.
+
+Requisitos y comprobaciones previas:
+
+```bash
+id -u                                  # debe ser 0 (root)
+cat /etc/os-release | head -3          # Ubuntu 22.04/24.04 o Debian 12
+sudo ./installer/install.sh --help     # funciona tambien sin root: no toca el sistema
 ```
 
 El instalador es interactivo por defecto; con `--yes` no hace preguntas y usa los
@@ -60,6 +84,21 @@ valores por defecto. Todo lo que hace queda en `/var/log/xui-install.log`.
   Select2, jBox, iconos… y el tema propio.
 * **Marca**: `brand.php` pinta el logo, el favicon y `assets/css/custom.css`
   con el nombre y el color elegidos.
+
+El script es idempotente: si se corta a medias, se puede volver a lanzar y
+continúa (con `--force` si ya hay una instalación en `--path`; antes hace copia
+en `/var/backups/xui`).
+
+### Si algo falla
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| `Ejecuta el instalador como root` | se lanzó sin `sudo` | `sudo ./installer/install.sh …` |
+| `No encuentro decoded/ junto al instalador` | clon de la rama equivocada | clonar `-b arena/293dbda2-xcode` (ver arriba) |
+| `No se pudieron instalar los paquetes base` | repositorios de la distro sin actualizar o sin salida a internet | `apt-get update`; comprobar `ping deb.debian.org` y la DNS |
+| `No disponibles en el repositorio: ffmpeg …` | mirror incompleto | solo es un aviso: el panel arranca; instalar el paquete cuando el mirror lo tenga |
+| `No se pudieron descargar todos los recursos` | el servidor no llega a `registry.npmjs.org` | abrir ese host, o `--skip-assets` y copiar `www/assets` después |
+| `GeoLite2.mmdb vacio` | base GeoIP no incluida | copiar la `.mmdb` real en `/home/xui/bin/maxmind/` para el bloqueo por país |
 
 ---
 
