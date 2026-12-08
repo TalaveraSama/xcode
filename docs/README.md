@@ -102,11 +102,69 @@ en `/var/backups/xui`).
 
 ---
 
+## 1b. Desinstalar
+
+`installer/uninstall.sh` deshace lo que hizo el instalador. Es idempotente: se
+puede repetir y solo actúa sobre lo que siga existiendo.
+
+```bash
+# ver qué haría, sin tocar nada (recomendado la primera vez)
+sudo ./installer/uninstall.sh --dry-run
+
+# desinstalar el panel, su base de datos y su carpeta
+sudo ./installer/uninstall.sh
+
+# quitar también nginx, PHP-FPM y Redis del sistema
+sudo ./installer/uninstall.sh --purge
+
+# solo el panel: conservar nginx/PHP/cron/Redis y la base de datos
+sudo ./installer/uninstall.sh --keep-config --keep-db
+```
+
+Qué hace, en orden:
+
+1. Copia `config/` y `content/` a `/var/backups/xui/xui-uninstall-<fecha>.tar.gz`
+   y vuelca la base de datos a `xui-db-<fecha>.sql` (se conserva siempre).
+2. Para y deshabilita `xui.service` y borra `/etc/systemd/system/xui.service`.
+3. Quita `/etc/nginx/sites-{available,enabled}/xui` y `/etc/nginx/conf.d/xui-limits.conf`,
+   y **restaura `sites-enabled/default`** (el instalador lo elimina) para que
+   nginx siga sirviendo algo en el puerto 80.
+4. Borra el pool `/etc/php/<v>/fpm/pool.d/xui.conf` y los `99-xui.ini`, y
+   reinicia PHP-FPM sin el pool del panel.
+5. Borra `/etc/cron.d/xui`.
+6. Quita el drop-in `/etc/systemd/system/redis-server.service.d/xui.conf` y
+   `/etc/redis/xui.conf`, y reinicia Redis con la configuración del paquete.
+7. Retira con `ufw` los puertos que abrió el panel (los lee del vhost antes de
+   borrarlo).
+8. Borra la base de datos y el usuario de MySQL (solo si el usuario es `xui`).
+9. Borra `--path` (por defecto `/home/xui`).
+
+| Opción | Efecto |
+|---|---|
+| `--dry-run` | enseña cada acción y el comando, sin ejecutar |
+| `--yes` | no pregunta (las contraseñas y datos no se muestran nunca) |
+| `--keep-db` | conserva la base de datos y el usuario de MySQL |
+| `--keep-config` | no toca nginx, PHP-FPM, cron ni Redis: solo el panel |
+| `--purge` | desinstala nginx, PHP-FPM y Redis (`mariadb-server` **no**) |
+| `--purge-mariadb` | además MariaDB — **borra `/var/lib/mysql`, todas las bases** |
+| `--no-backup` | no crea copia antes de borrar (no recomendado) |
+| `--path`, `--backup-dir` | rutas de la instalación y de la copia |
+| `--force` | sigue aunque no detecte una instalación completa |
+
+No toca nunca ficheros de otros sitios de nginx, otras bases de datos, el
+usuario `root` de MySQL, `yt-dlp` ni las bases GeoIP copiadas a mano. Rechaza
+rutas peligrosas (`/`, `/home`, `/root`).
+
+Durante la desinstalación se escribe `/var/log/xui-uninstall.log`.
+
+---
+
 ## 2. Estructura del repositorio
 
 ```
 installer/
   install.sh            Instalador principal (punto de entrada)
+  uninstall.sh          Desinstalador (revierte install.sh)
   parts/assets.sh       Fase de recursos front-end y marca
   php/functions.php     Clase Xui\Functions que falta en el volcado
   php/seed.php          Usuario admin, servidor principal y ajustes iniciales
@@ -291,7 +349,8 @@ Estado actual de la verificación:
 | `tools/schema_audit.py --base installer/schema` | 0 tablas, 0 columnas |
 | `tools/fetch_assets.sh --check` | 370 ficheros, 6,5 MB |
 | `tools/check_frontend.js` | 29/29, 0 errores de JS |
-| `bash -n` de los scripts del instalador | sin errores |
+| `bash -n` de `install.sh`, `parts/assets.sh` y `uninstall.sh` | sin errores |
+| `uninstall.sh` sobre una instalación simulada | borra lo previsto, conserva el resto, `--dry-run` sin efectos |
 
 `check_frontend.js` necesita jsdom (`npm i jsdom`) y acepta la variable
 `NODE_PATH` para tomar un jsdom ya instalado fuera del repositorio. Comprueba

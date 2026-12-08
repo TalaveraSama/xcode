@@ -30,6 +30,8 @@
 #      --force               Reinstalar sobre una instalacion existente
 #      --help                Esta ayuda
 #
+#  Desinstalacion:  sudo ./installer/uninstall.sh   (ver ese script)
+#
 #  Variables de entorno equivalentes: XUI_TYPE, XUI_PATH, XUI_HTTP_PORT,
 #  XUI_HTTPS_PORT, XUI_DOMAIN, XUI_ADMIN_USER, XUI_ADMIN_PASS, XUI_BRAND,
 #  XUI_TIMEZONE, XUI_DB_PASS, XUI_REDIS_PASS.
@@ -414,9 +416,16 @@ save 300 10
 appendonly no
 EOF
 	chown redis:redis /etc/redis/xui.conf 2>/dev/null || true
-	# Conectar el servicio existente a nuestra configuracion
-	sed -i 's#^ExecStart=.*#ExecStart=/usr/bin/redis-server /etc/redis/xui.conf#' \
-		/lib/systemd/system/redis-server.service 2>/dev/null || true
+	# Conectar el servicio del paquete a nuestra configuracion SIN tocar su
+	# unidad: un drop-in es equivalente y el desinstalador solo tiene que
+	# borrar /etc/systemd/system/redis-server.service.d/.
+	mkdir -p /etc/systemd/system/redis-server.service.d
+	cat > /etc/systemd/system/redis-server.service.d/xui.conf <<'EOF'
+# XUI - Redis del panel: usa /etc/redis/xui.conf (anade el drop-in)
+[Service]
+ExecStart=
+ExecStart=/usr/bin/redis-server /etc/redis/xui.conf
+EOF
 	systemctl daemon-reload
 	systemctl enable redis-server >/dev/null 2>&1 || true
 	if systemctl restart redis-server && redis-cli -a "$XUI_REDIS_PASS" ping 2>/dev/null | grep -q PONG; then

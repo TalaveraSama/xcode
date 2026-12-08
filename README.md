@@ -31,6 +31,18 @@ Comprobación rápida de que el clon es el bueno: `ls installer/install.sh` debe
 existir. `sudo ./installer/install.sh --help` lista todas las opciones y funciona
 también sin root (no toca el sistema).
 
+## Desinstalar
+
+```bash
+sudo ./installer/uninstall.sh --dry-run   # ver qué haría, sin tocar nada
+sudo ./installer/uninstall.sh             # quitar panel, BD y carpeta
+sudo ./installer/uninstall.sh --keep-db --keep-config   # conservar datos y servicios
+sudo ./installer/uninstall.sh --purge     # además nginx, PHP-FPM y Redis
+```
+
+Antes de borrar deja copia de `config/`, `content/` y un volcado SQL en
+`/var/backups/xui`. No toca otras webs, otras bases ni otros usuarios de MySQL.
+
 Documentación completa: **[docs/README.md](docs/README.md)**.
 Vista previa del tema sin instalar: `installer/preview/panel.html`.
 
@@ -39,6 +51,7 @@ Contenido relevante:
 | Ruta | Qué es |
 |---|---|
 | `installer/install.sh` | Instalador (nginx, PHP-FPM, MariaDB, Redis, RTMP, crons) |
+| `installer/uninstall.sh` | Desinstalador (revierte lo anterior, con copia previa) |
 | `installer/parts/assets.sh` | Recursos front-end y aplicación de la marca |
 | `installer/php/` | `functions.php`, `seed.php`, `brand.php` |
 | `installer/schema/*.sql` | Esquema de 77 tablas derivado del código |
