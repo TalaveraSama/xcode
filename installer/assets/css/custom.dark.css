@@ -1,0 +1,2 @@
+/* XUI-FALLBACK: custom.dark.css -> custom.css contiene la marca; el modo oscuro usa las mismas variables */
+@import url("custom.css");

@@ -1,0 +1,2 @@
+/* XUI-FALLBACK: listings.dark.css -> las listas heredan las variables de tema (claro/oscuro) */
+@import url("listings.css");

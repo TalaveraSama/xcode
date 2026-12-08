@@ -1,0 +1,23 @@
+/* ===========================================================================
+   XUI - modal.css
+   Estilos compartidos por las ventanas modales del panel (jBox, Bootstrap y
+   eModal) para que todas se vean igual: cabecera con titulo, cuerpo con scroll
+   propio y pie con acciones alineadas a la derecha.
+   =========================================================================== */
+.xui-modal { display: flex; flex-direction: column; max-height: 86vh; }
+.xui-modal .xui-modal-head {
+	display: flex; align-items: center; gap: 10px;
+	padding: 14px 18px; border-bottom: 1px solid var(--xui-line); font-weight: 700;
+}
+.xui-modal .xui-modal-head .close { margin-left: auto; }
+.xui-modal .xui-modal-body { padding: 16px 18px; overflow: auto; }
+.xui-modal .xui-modal-foot {
+	padding: 12px 18px; border-top: 1px solid var(--xui-line);
+	display: flex; gap: 8px; justify-content: flex-end;
+}
+.jBox-Modal .jBox-title { font-weight: 700; font-size: .92rem; }
+.jBox-Modal .jBox-footer, .jBox-Modal .jBox-content { font-family: inherit; }
+.eModal .modal-body { font-size: .84rem; }
+.modal-dialog-scrollable .modal-body { max-height: calc(86vh - 130px); }
+body.dark .xui-modal .xui-modal-head,
+body.dark .xui-modal .xui-modal-foot { border-color: #2b3341; }

@@ -1,0 +1,33 @@
+/* ===========================================================================
+   XUI - listings.css
+   Estilos de las paginas publicas de listas (canales, peliculas, series):
+   rejilla de tarjetas, buscador, filtros por categoria y paginacion.
+   =========================================================================== */
+.listing-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.listing-toolbar .listing-search { flex: 1 1 240px; max-width: 380px; }
+.listing-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.listing-chips .btn { font-size: .76rem; padding: .3rem .7rem; }
+.listing-grid {
+	display: grid; gap: 14px;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.listing-card {
+	background: var(--xui-panel); border: 1px solid var(--xui-line); border-radius: 10px;
+	overflow: hidden; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease;
+}
+.listing-card:hover { transform: translateY(-2px); box-shadow: var(--xui-shadow); }
+.listing-card .listing-thumb { position: relative; background: #0e1319; aspect-ratio: 16/9; overflow: hidden; }
+.listing-card .listing-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listing-card .listing-play {
+	position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+	background: rgba(10, 15, 22, .35); opacity: 0; transition: opacity .16s ease; color: #fff; font-size: 1.7rem;
+}
+.listing-card:hover .listing-play { opacity: 1; }
+.listing-card .listing-body { padding: 9px 11px; }
+.listing-card .listing-title { font-size: .82rem; font-weight: 700; margin: 0 0 2px; color: var(--xui-ink-hard);
+	display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.listing-card .listing-meta { font-size: .72rem; color: var(--xui-ink-soft); }
+.listing-pager { display: flex; justify-content: center; margin: 20px 0 8px; }
+@media (max-width: 575.98px) {
+	.listing-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+}

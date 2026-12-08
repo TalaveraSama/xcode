@@ -2,3 +2,10 @@
 balancer3.py.bak
 encrypt.py
 .vscode/settings.json
+
+# Recursos front-end descargados por tools/fetch_assets.sh (no se versionan:
+# se regeneran en cada instalacion con ./tools/fetch_assets.sh)
+decoded/www/assets/
+
+# Logs y temporales del instalador
+*.log

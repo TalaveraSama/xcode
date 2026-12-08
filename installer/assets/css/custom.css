@@ -1,0 +1,20 @@
+/* ===========================================================================
+   XUI - custom.css
+   ---------------------------------------------------------------------------
+   Personalizacion de marca. installer/php/brand.php SOBREESCRIBE este fichero
+   durante la instalacion con los valores reales de la marca (nombre, color).
+   Estas son las variables por defecto y sirven de plantilla.
+   =========================================================================== */
+:root {
+	--xui-brand: #ff5c8a;
+	--xui-brand-rgb: 255, 92, 138;
+	--xui-brand-dark: #e04a78;
+	--xui-brand-light: #ffe3ec;
+}
+a, .btn-link { color: var(--xui-brand); }
+.btn-primary { background: var(--xui-brand); border-color: var(--xui-brand); }
+.btn-primary:hover, .btn-primary:focus { background: var(--xui-brand-dark); border-color: var(--xui-brand-dark); }
+.form-control:focus, .custom-select:focus { border-color: var(--xui-brand); box-shadow: 0 0 0 3px rgba(var(--xui-brand-rgb), .14); }
+.sidebar-menu > ul > li.active > a { background: rgba(var(--xui-brand-rgb), .1); color: var(--xui-brand); }
+.account-pages .card { border-top: 3px solid var(--xui-brand); }
+.badge-primary, .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: var(--xui-brand) !important; }

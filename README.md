@@ -1,4 +1,40 @@
-# Xtream UI for Ubuntu 20.04 install
+# Panel IPTV autoalojado (XUI 1.5.13) - instalador propio
+
+Instalador para Ubuntu 22.04/24.04 (y 20.04) que despliega el panel, la base de
+datos y la pila de streaming desde cero, con marca propia y recursos front-end
+reconstruidos.
+
+```bash
+git clone <este-repositorio> /root/xcode && cd /root/xcode
+sudo ./installer/install.sh --brand "Mi Marca" --color "#0aa0ff" \
+     --domain panel.midominio.com --yes
+```
+
+Documentación completa: **[docs/README.md](docs/README.md)**.
+Vista previa del tema sin instalar: `installer/preview/panel.html`.
+
+Contenido relevante:
+
+| Ruta | Qué es |
+|---|---|
+| `installer/install.sh` | Instalador (nginx, PHP-FPM, MariaDB, Redis, RTMP, crons) |
+| `installer/parts/assets.sh` | Recursos front-end y aplicación de la marca |
+| `installer/php/` | `functions.php`, `seed.php`, `brand.php` |
+| `installer/schema/*.sql` | Esquema de 77 tablas derivado del código |
+| `installer/lang/{en,es}.ini` | 679 claves de traducción |
+| `installer/assets/` | Tema propio (CSS/JS) |
+| `tools/` | Generadores y verificadores (esquema, idiomas, goto, assets) |
+| `decoded/` | Código del panel (propietario XUI.ONE, sin cambios de licencia) |
+
+> Este repositorio no elimina la verificación de licencia del panel: se asume una
+> licencia válida de XUI.ONE. El código de `decoded/` es software propietario y
+> se distribuye tal cual; la personalización se limita a plantillas,
+> configuración, recursos y correcciones funcionales.
+
+---
+
+## Historial del espejo original
+
 This is an installation mirror for xtream ui software on Ubuntu 20.04.
 Includes NGINX 1.19.2 and PHP 7.3.25.
 

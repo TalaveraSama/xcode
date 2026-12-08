@@ -1,0 +1,36 @@
+@charset "UTF-8";
+/* ===========================================================================
+   XUI - icons-aliases.css   (GENERADO por tools/gen_icon_aliases.py)
+   ---------------------------------------------------------------------------
+   El HTML del panel usa nombres de iconos de varias generaciones. Esta hoja
+   mapea los que ya no existen con su equivalente actual, sin tocar el PHP.
+   Se regenera con:  python3 tools/gen_icon_aliases.py
+   =========================================================================== */
+i.mdi, i.fe, i.la, i.ion, i.fa, i.fas, i.far, i.fab, i.fi {
+	font-style: normal; line-height: 1; display: inline-block;
+	vertical-align: -.125em; speak: never;
+}
+.fe, .fe::before, [class^="fe-"], [class*=" fe-"],
+.la, .la::before, [class^="la-"], [class*=" la-"],
+.ion, .ion::before, [class^="ion-"], [class*=" ion-"] { font-family: inherit; }
+
+.mdi-account-card-details-outline::before { content: "\F0DAB"; }
+.mdi-coin::before { content: "\F0695"; }
+.fe-activity::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f83e"; }
+.fe-alert-circle::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f06a"; }
+.fe-alert-triangle::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f071"; }
+.fe-check-circle::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f058"; }
+.fe-clock::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f017"; }
+.fe-dollar-sign::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\24"; }
+.fe-mail::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f0e0"; }
+.fe-pause::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f04c"; }
+.fe-play::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f04b"; }
+.fe-sliders::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f1de"; }
+.fe-trending-down::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\e097"; }
+.fe-trending-up::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\e098"; }
+.fe-tv::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f26c"; }
+.fe-user::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f007"; }
+.fe-user-check::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f4fc"; }
+.fe-users::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f0c0"; }
+.fe-zap::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f0e7"; }
+.fi-arrow-right::before { font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f061"; }

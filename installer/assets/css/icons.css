@@ -1,0 +1,27 @@
+/* ===========================================================================
+   XUI - icons.css
+   Punto unico de carga de iconos. Las fuentes viven en assets/fonts/ y los
+   mapas de clases llegan desde Material Design Icons y Font Awesome, que se
+   copian en el momento de la instalacion (ver tools/fetch_assets.sh).
+   Si alguna fuente falta, se cae al glifo de reserva del sistema.
+   =========================================================================== */
+@import url("materialdesignicons.min.css");
+@import url("font-awesome.min.css");
+@import url("line-awesome.min.css");
+@import url("ionicons.min.css");
+@import url("icons-aliases.css");
+
+/* Tamaños de icono usados por las vistas */
+.icon-xs { font-size: .8rem; }
+.icon-sm { font-size: 1rem; }
+.icon-md { font-size: 1.4rem; }
+.icon-lg { font-size: 1.9rem; }
+.icon-xl { font-size: 2.6rem; }
+
+/* Reserva: si la fuente no cargo, los <i class="mdi ..."> no deben colapsar */
+.mdi::before, [class^="mdi-"]::before, [class*=" mdi-"]::before {
+	display: inline-block;
+	min-width: .9em;
+	text-align: center;
+}
+i.mdi, i.fa, i.fas, i.far, i.fab { line-height: 1; vertical-align: -.125em; }

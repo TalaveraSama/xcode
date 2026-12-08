@@ -1,0 +1,2 @@
+/* XUI-FALLBACK: app.dark.css -> app.css ya incluye el tema oscuro (body.dark) */
+@import url("app.css");

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa del panel - StreamHub Pro</title>
+<!-- Mismas hojas que carga admin/header.php, en el mismo orden -->
+<link rel="stylesheet" href="../../decoded/www/assets/css/bootstrap.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/app.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/extra.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/icons.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/theme.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/modal.css">
+<link rel="stylesheet" href="../../decoded/www/assets/css/custom.css">
+<style>
+	/* Aviso de la propia vista previa (el panel no lo tiene) */
+	.preview-bar {
+		position: fixed; bottom: 0; left: 0; right: 0; z-index: 2000;
+		display: flex; gap: 10px; align-items: center; padding: 8px 16px;
+		background: #0f141c; color: #9fb0c4; font: 600 12px/1 Nunito, sans-serif;
+		box-shadow: 0 -6px 20px rgba(0, 0, 0, .25);
+	}
+	.preview-bar strong { color: #e8eef6; }
+	.preview-bar .switch { margin-left: auto; display: flex; gap: 6px; }
+	.preview-bar button {
+		background: #1c2531; color: #c6d0dd; border: 1px solid #2b3341;
+		border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer;
+	}
+	.preview-bar button.on { background: #ff5c8a; border-color: #ff5c8a; color: #fff; }
+	body { padding-bottom: 44px; }
+</style>
+</head>
+<body class="bg-animate">
+
+<!-- ============ MISMA ESTRUCTURA QUE admin/header.php ============ -->
+<header id="topnav">
+	<div class="navbar-overlay bg-animate"></div>
+
+	<div class="navbar-custom">
+		<div class="container-fluid">
+			<div class="logo-box">
+				<a href="javascript: void(0);" class="logo text-center">
+					<span class="logo-lg"><img src="../../decoded/www/assets/images/logo-topbar.png" alt="" height="26"></span>
+					<span class="logo-sm"><img src="../../decoded/www/assets/images/logo-topbar.png" alt="" height="28"></span>
+				</a>
+			</div>
+			<div class="clearfix"></div>
+
+			<div class="topbar-menu">
+				<div class="container-fluid">
+					<div id="navigation">
+						<ul class="navigation-menu">
+							<li class="has-submenu">
+								<a href="index"><i class="fe-activity"></i>Panel</a>
+							</li>
+							<li class="has-submenu active">
+								<a href="#"><i class="mdi mdi-television-classic"></i>Streams <div class="arrow-down"></div></a>
+								<ul class="submenu">
+									<li class="active"><a href="streams">Gestionar canales</a></li>
+									<li><a href="stream_categories">Categorias</a></li>
+									<li><a href="stream_tools">Herramientas</a></li>
+									<li><a href="stream_review">Revision</a></li>
+									<li><a href="stream_mass">Edicion masiva</a></li>
+									<li><a href="created_channel_mass">Canales creados</a></li>
+								</ul>
+							</li>
+							<li class="has-submenu">
+								<a href="#"><i class="mdi mdi-movie"></i>VOD <div class="arrow-down"></div></a>
+								<ul class="submenu">
+									<li><a href="movies">Peliculas</a></li>
+									<li><a href="series">Series</a></li>
+									<li><a href="episodes">Episodios</a></li>
+									<li><a href="providers">Proveedores</a></li>
+									<li><a href="archive">Grabaciones</a></li>
+									<li><a href="epg_view">Guia de TV</a></li>
+								</ul>
+							</li>
+							<li class="has-submenu">
+								<a href="#"><i class="mdi mdi-account-multiple"></i>Lineas <div class="arrow-down"></div></a>
+								<ul class="submenu">
+									<li><a href="users">Usuarios</a></li>
+									<li><a href="user_mass">Edicion masiva</a></li>
+									<li><a href="packages">Paquetes</a></li>
+									<li><a href="bouquets">Bouquets</a></li>
+									<li><a href="live_connections">Conexiones</a></li>
+									<li><a href="fingerprint">Huellas</a></li>
+								</ul>
+							</li>
+							<li class="has-submenu">
+								<a href="#"><i class="mdi mdi-server"></i>Servidores <div class="arrow-down"></div></a>
+								<ul class="submenu">
+									<li><a href="servers">Servidores</a></li>
+									<li><a href="proxies">Proxies</a></li>
+									<li><a href="process_monitor">Monitor de procesos</a></li>
+									<li><a href="rtmp_monitor">Monitor RTMP</a></li>
+									<li><a href="mass_delete">Borrado masivo</a></li>
+								</ul>
+							</li>
+							<li class="has-submenu">
+								<a href="#"><i class="mdi mdi-wrench"></i>Herramientas <div class="arrow-down"></div></a>
+								<ul class="submenu megamenu">
+									<li><a href="quick_tools">Acciones rapidas</a></li>
+									<li><a href="server_order">Orden de servidores</a></li>
+									<li><a href="bouquet_order">Orden de bouquets</a></li>
+									<li><a href="channel_order">Orden de canales</a></li>
+									<li><a href="groups">Grupos</a></li>
+									<li><a href="isps">Proveedores de red</a></li>
+									<li><a href="epgs">Fuentes EPG</a></li>
+									<li><a href="useragents">User agents</a></li>
+								</ul>
+							</li>
+							<li class="has-submenu">
+								<a href="tickets"><i class="mdi mdi-clipboard"></i>Tickets</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+
+			<!-- zona derecha: estadisticas, buscador, notificaciones, usuario -->
+			<ul class="list-unstyled topnav-menu topnav-menu-left m-0" style="opacity: 80%" id="header_stats">
+				<li>
+					<button type="button" class="btn btn-primary btn-xs waves-effect waves-light no-border">
+						<span id="header_connections">1 284</span> <i class="mdi mdi-account"></i>
+					</button>
+				</li>
+				<li>
+					<button type="button" class="btn btn-primary btn-xs waves-effect waves-light no-border">
+						<span id="header_streams_up">112</span> <i class="mdi mdi-arrow-up-thick"></i>
+						&nbsp;
+						<span id="header_streams_down">17</span> <i class="mdi mdi-arrow-down-thick"></i>
+					</button>
+				</li>
+			</ul>
+
+			<ul class="list-unstyled topnav-menu float-right mb-0 topnav-custom">
+				<li class="dropdown notification-list">
+					<a class="navbar-toggle nav-link" id="menu-toggle"><div class="lines text-white"><span></span><span></span><span></span></div></a>
+				</li>
+				<li class="dropdown notification-list">
+					<div class="app-search">
+						<input type="text" class="form-control" placeholder="Buscar...">
+						<i class="mdi mdi-magnify search-icon"></i>
+					</div>
+				</li>
+				<li class="dropdown notification-list">
+					<a class="nav-link" href="#" id="noti-toggle">
+						<i class="mdi mdi-bell"></i>
+						<span class="notify-badge">3</span>
+					</a>
+					<div class="dropdown-menu dropdown-menu-right dropdown-lg">
+						<div class="dropdown-item noti-title"><h5 class="m-0 font-13">Notificaciones</h5></div>
+						<div class="slimscroll noti-scroll">
+							<a href="#" class="dropdown-item notify-item">
+								<div class="notify-icon bg-animate-info"><i class="mdi mdi-server"></i></div>
+								<p class="notify-details">Servidor 02 sincronizado<small>hace 4 minutos</small></p>
+							</a>
+							<a href="#" class="dropdown-item notify-item">
+								<div class="notify-icon bg-animate-success"><i class="mdi mdi-check-circle"></i></div>
+								<p class="notify-details">Copia de seguridad completada (2,4 GB)<small>hace 26 minutos</small></p>
+							</a>
+							<a href="#" class="dropdown-item notify-item">
+								<div class="notify-icon bg-animate-warning"><i class="mdi mdi-alert"></i></div>
+								<p class="notify-details">CPU al 82% en LB-01<small>hace 1 hora</small></p>
+							</a>
+						</div>
+						<a href="#" class="dropdown-item notify-all">Ver todas</a>
+					</div>
+				</li>
+				<li class="dropdown notification-list">
+					<a class="nav-link nav-user mr-0 waves-effect pd-left pd-right" href="#" id="user-toggle">
+						<span class="avatar-xs" style="background:rgba(255,255,255,.16)"><i class="mdi mdi-account"></i></span>
+						<span class="pro-user-name text-white ml-1">admin <i class="mdi mdi-chevron-down"></i></span>
+					</a>
+					<div class="dropdown-menu dropdown-menu-right profile-dropdown">
+						<div class="px-3 py-2">
+							<div class="font-w-700 font-13">admin</div>
+							<div class="font-11 text-muted">Administrador</div>
+						</div>
+						<div class="dropdown-divider"></div>
+						<a href="#" class="dropdown-item"><i class="mdi mdi-account mr-2"></i>Mi cuenta</a>
+						<a href="#" class="dropdown-item"><i class="mdi mdi-cog mr-2"></i>Ajustes</a>
+						<a href="#" class="dropdown-item text-danger"><i class="mdi mdi-power mr-2"></i>Salir</a>
+					</div>
+				</li>
+			</ul>
+		</div>
+	</div>
+</header>
+
+<!-- ==================== CONTENIDO (admin/packages.php usa .wrapper) ==================== -->
+<div class="wrapper boxed-layout-ext">
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="page-title-box">
+					<h4 class="page-title">Panel de control</h4>
+					<div class="page-title-right">
+						<ol class="breadcrumb m-0">
+							<li class="breadcrumb-item"><a href="#">Inicio</a></li>
+							<li class="breadcrumb-item active">Panel</li>
+						</ol>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xl-3 col-md-6">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="text-muted font-weight-semibold font-12 mb-2">CONEXIONES ACTIVAS</h5>
+						<h3 class="mb-2">1 284</h3>
+						<div class="progress progress-sm"><div class="progress-bar" style="width:64%"></div></div>
+						<p class="mt-2 mb-0 font-12 text-muted">64% de 2 000 permitidas</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-3 col-md-6">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="text-muted font-weight-semibold font-12 mb-2">CANALES EN DIRECTO</h5>
+						<h3 class="mb-2">129</h3>
+						<div class="progress progress-sm"><div class="progress-bar" style="width:88%;background:#0e9f6e"></div></div>
+						<p class="mt-2 mb-0 font-12 text-muted">112 en linea &middot; 17 caidos</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-3 col-md-6">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="text-muted font-weight-semibold font-12 mb-2">TRAFICO DE SALIDA</h5>
+						<h3 class="mb-2">4,21 <span class="font-14 text-muted">Gbps</span></h3>
+						<div class="progress progress-sm"><div class="progress-bar" style="width:52%;background:#2563eb"></div></div>
+						<p class="mt-2 mb-0 font-12 text-muted">Pico hoy: 5,84 Gbps</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-3 col-md-6">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="text-muted font-weight-semibold font-12 mb-2">ESTADO DEL SERVIDOR</h5>
+						<h3 class="mb-2">12 <span class="font-14 text-muted">dias</span></h3>
+						<div class="progress progress-sm"><div class="progress-bar" style="width:96%;background:#0e9f6e"></div></div>
+						<p class="mt-2 mb-0 font-12 text-muted"><span class="status-dot is-on"></span>Carga 0,42 &middot; RAM 38%</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-7">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="card-title mb-0">Paquetes</h5>
+						<div class="ml-auto">
+							<button class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-plus"></i> Anadir</button>
+						</div>
+					</div>
+					<div class="card-body p-0">
+						<div class="table-responsive">
+							<table class="table table-hover dt-responsive mb-0" id="datatable-packages">
+								<thead>
+									<tr>
+										<th>Nombre</th>
+										<th>Lineas</th>
+										<th>Conexiones</th>
+										<th>Precio</th>
+										<th>Estado</th>
+										<th class="col-actions">Acciones</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td><strong>1 mes</strong><div class="font-11 text-muted">paquete base</div></td>
+										<td>412</td>
+										<td>1</td>
+										<td>8,00 &euro;</td>
+										<td><span class="badge badge-soft-success">Activo</span></td>
+										<td>
+											<a href="#" class="btn btn-light waves-effect waves-light btn-xs" data-toggle="tooltip" title="Editar"><i class="mdi mdi-pencil-outline"></i></a>
+											<button class="btn btn-light waves-effect waves-light btn-xs" onClick="return false;"><i class="mdi mdi-close"></i></button>
+										</td>
+									</tr>
+									<tr>
+										<td><strong>3 meses</strong><div class="font-11 text-muted">descuento 15%</div></td>
+										<td>186</td>
+										<td>2</td>
+										<td>21,00 &euro;</td>
+										<td><span class="badge badge-soft-success">Activo</span></td>
+										<td>
+											<a href="#" class="btn btn-light waves-effect waves-light btn-xs"><i class="mdi mdi-pencil-outline"></i></a>
+											<button class="btn btn-light waves-effect waves-light btn-xs" onClick="return false;"><i class="mdi mdi-close"></i></button>
+										</td>
+									</tr>
+									<tr>
+										<td><strong>12 meses</strong><div class="font-11 text-muted">descuento 40%</div></td>
+										<td>74</td>
+										<td>3</td>
+										<td>72,00 &euro;</td>
+										<td><span class="badge badge-soft-warning">Borrador</span></td>
+										<td>
+											<a href="#" class="btn btn-light waves-effect waves-light btn-xs"><i class="mdi mdi-pencil-outline"></i></a>
+											<button class="btn btn-light waves-effect waves-light btn-xs" onClick="return false;"><i class="mdi mdi-close"></i></button>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header">
+						<h5 class="card-title mb-0">Nuevo canal</h5>
+						<div class="ml-auto font-11 text-muted">formulario de ejemplo</div>
+					</div>
+					<div class="card-body">
+						<form data-parsley-validate data-loading>
+							<div class="form-group row mb-4">
+								<label class="col-md-4 col-form-label" for="c-name">Nombre <i title="Nombre visible del canal" class="tooltip text-secondary far fa-circle"></i></label>
+								<div class="col-md-8">
+									<input id="c-name" name="stream_display_name" class="form-control" placeholder="Canal 1 HD" required>
+								</div>
+							</div>
+							<div class="form-group row mb-4">
+								<label class="col-md-4 col-form-label" for="c-cat">Categoria</label>
+								<div class="col-md-8">
+									<select id="c-cat" name="category_id" class="form-control" data-toggle="select2">
+										<option>Deportes</option>
+										<option>Peliculas</option>
+										<option>Infantil</option>
+										<option>Documentales</option>
+									</select>
+								</div>
+							</div>
+							<div class="form-group row mb-4">
+								<label class="col-md-4 col-form-label" for="c-url">Origen</label>
+								<div class="col-md-8">
+									<div class="input-group">
+										<input id="c-url" name="stream_source" class="form-control" placeholder="http://origen/canal.m3u8">
+										<div class="input-group-append"><span class="input-group-text"><i class="mdi mdi-link"></i></span></div>
+									</div>
+									<small class="form-text">Se valida al guardar y se prueba el directo automaticamente.</small>
+								</div>
+							</div>
+							<div class="form-group row mb-4">
+								<label class="col-md-4 col-form-label">Opciones</label>
+								<div class="col-md-8">
+									<div class="checkbox checkbox-primary checkbox-inline mb-2">
+										<input type="checkbox" id="c-on" checked><label for="c-on">Activar al crear</label>
+									</div>
+									<div class="checkbox checkbox-primary checkbox-inline">
+										<input type="checkbox" id="c-rec"><label for="c-rec">Grabar 24/7</label>
+									</div>
+								</div>
+							</div>
+							<div class="form-group row mb-0">
+								<div class="col-md-8 offset-md-4">
+									<button type="submit" class="btn btn-primary waves-effect waves-light">Guardar</button>
+									<button type="button" class="btn btn-secondary waves-effect">Cancelar</button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-5">
+				<div class="card">
+					<div class="card-header"><h5 class="card-title mb-0">Conexiones por hora</h5></div>
+					<div class="card-body">
+						<div class="d-flex align-items-end" style="height:120px;gap:6px">
+							<div class="flex-fill" style="height:38%;background:rgba(var(--xui-brand-rgb),.25);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:52%;background:rgba(var(--xui-brand-rgb),.35);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:44%;background:rgba(var(--xui-brand-rgb),.3);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:68%;background:rgba(var(--xui-brand-rgb),.5);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:84%;background:rgba(var(--xui-brand-rgb),.65);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:96%;background:var(--xui-brand);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:74%;background:rgba(var(--xui-brand-rgb),.55);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:61%;background:rgba(var(--xui-brand-rgb),.45);border-radius:4px 4px 0 0"></div>
+							<div class="flex-fill" style="height:47%;background:rgba(var(--xui-brand-rgb),.32);border-radius:4px 4px 0 0"></div>
+						</div>
+						<div class="d-flex justify-content-between font-11 text-muted mt-2">
+							<span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header">
+						<h5 class="card-title mb-0">Ocupacion de recursos</h5>
+					</div>
+					<div class="card-body">
+						<div class="progress-w-percent mb-3">
+							<span class="progress-value">Disco</span>
+							<div class="progress"><div class="progress-bar" style="width:41%"></div></div>
+							<span class="progress-value">41%</span>
+						</div>
+						<div class="progress-w-percent mb-3">
+							<span class="progress-value">RAM</span>
+							<div class="progress"><div class="progress-bar" style="width:63%;background:#2563eb"></div></div>
+							<span class="progress-value">63%</span>
+						</div>
+						<div class="progress-w-percent">
+							<span class="progress-value">CPU</span>
+							<div class="progress"><div class="progress-bar" style="width:28%;background:#0e9f6e"></div></div>
+							<span class="progress-value">28%</span>
+						</div>
+						<div class="sub-header mt-4">Informacion del sistema</div>
+						<div class="xui-kv"><span>Version del panel</span><span>1.5.13</span></div>
+						<div class="xui-kv"><span>PHP</span><span>8.3 FPM</span></div>
+						<div class="xui-kv"><span>MariaDB</span><span>10.11</span></div>
+						<div class="xui-kv"><span>Licencia</span><span class="badge badge-soft-success">Valida</span></div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header"><h5 class="card-title mb-0">Actividad reciente</h5></div>
+					<div class="card-body">
+						<ul class="timeline">
+							<li class="timeline-item">
+								<span class="timeline-icon"><i class="mdi mdi-plus"></i></span>
+								<div class="timeline-item-info">Canal <strong>Deportes 4K</strong> creado</div>
+								<div class="timeline-desk">hace 6 minutos</div>
+							</li>
+							<li class="timeline-item">
+								<span class="timeline-icon" style="background:#0e9f6e"><i class="mdi mdi-check"></i></span>
+								<div class="timeline-item-info">EPG sincronizada (41 208 programas)</div>
+								<div class="timeline-desk">hace 32 minutos</div>
+							</li>
+							<li class="timeline-item">
+								<span class="timeline-icon" style="background:#d97706"><i class="mdi mdi-alert"></i></span>
+								<div class="timeline-item-info">STREAM-03 reiniciado por el watchdog</div>
+								<div class="timeline-desk">hace 1 hora</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ pantalla de acceso (admin/login.php) ============ -->
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header"><h5 class="card-title mb-0">Pantalla de acceso</h5></div>
+					<div class="card-body p-0">
+						<div class="account-pages vertical-center" style="min-height:460px">
+							<div class="container">
+								<div class="row justify-content-center">
+									<div class="col-md-8 col-lg-6 col-xl-5">
+										<div class="text-center w-75 m-auto whiteout">
+											<span><img src="../../decoded/www/assets/images/logo.png" height="80" alt=""></span>
+											<p class="text-muted mb-4 mt-3"></p>
+										</div>
+										<form action="#" method="POST" data-parsley-validate>
+											<div class="card">
+												<div class="card-body p-4">
+													<input type="hidden" name="referrer" value="dashboard">
+													<div class="form-group mb-3">
+														<label for="l-user">Usuario</label>
+														<input id="l-user" name="username" class="form-control" placeholder="admin" required>
+													</div>
+													<div class="form-group mb-3">
+														<label for="l-pass">Contrasena</label>
+														<input id="l-pass" type="password" name="password" class="form-control" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+													</div>
+													<div class="checkbox checkbox-primary mb-3">
+														<input type="checkbox" id="l-rem"><label for="l-rem">Recordarme</label>
+													</div>
+												</div>
+											</div>
+											<div class="form-group mb-0 text-center">
+												<button style="border:0" class="btn btn-info bg-animate-info">Acceder</button>
+											</div>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ============ componentes del tema ============ -->
+		<div class="card">
+			<div class="card-header"><h5 class="card-title mb-0">Componentes del tema</h5></div>
+			<div class="card-body">
+				<div class="sub-header">Botones</div>
+				<div class="mb-4">
+					<button class="btn btn-primary waves-effect waves-light">Primario</button>
+					<button class="btn btn-secondary waves-effect">Secundario</button>
+					<button class="btn btn-light waves-effect">Claro</button>
+					<button class="btn btn-dark waves-effect">Oscuro</button>
+					<button class="btn btn-outline-primary">Borde</button>
+					<button class="btn btn-sm btn-primary">Pequeno</button>
+					<button class="btn btn-lg btn-primary">Grande</button>
+					<button class="btn btn-xs btn-primary waves-effect waves-light no-border">xs</button>
+				</div>
+
+				<div class="sub-header">Insignias y estados</div>
+				<div class="mb-4">
+					<span class="badge badge-soft-primary">Primario</span>
+					<span class="badge badge-soft-success">Activo</span>
+					<span class="badge badge-soft-warning">Aviso</span>
+					<span class="badge badge-soft-danger">Error</span>
+					<span class="badge badge-soft-info">Info</span>
+					<span class="ml-2"><span class="status-dot is-on"></span>en linea</span>
+					<span class="ml-2"><span class="status-dot is-off"></span>caido</span>
+				</div>
+
+				<div class="sub-header">Alertas</div>
+				<div class="alert alert-success alert-dismissible fade show" role="alert">
+					Configuracion guardada correctamente.
+					<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+				</div>
+				<div class="alert alert-warning" role="alert"><i class="mdi mdi-alert mr-1"></i> Quedan 3 dias de licencia en el servidor secundario.</div>
+				<div class="alert alert-danger" role="alert"><strong>Licensing Failed:</strong> This license is no longer active.</div>
+
+				<div class="sub-header mt-4">Iconos instalados (MDI, Font Awesome, Feather, Line Awesome, Ionicons)</div>
+				<div class="d-flex flex-wrap align-items-center" style="gap:16px;font-size:22px">
+					<i class="mdi mdi-server" title="mdi-server"></i>
+					<i class="mdi mdi-television-classic" title="mdi-television-classic"></i>
+					<i class="mdi mdi-account-multiple" title="mdi-account-multiple"></i>
+					<i class="mdi mdi-chart-line" title="mdi-chart-line"></i>
+					<i class="mdi mdi-cog" title="mdi-cog"></i>
+					<i class="mdi mdi-coin" title="mdi-coin (alias MDI v4)"></i>
+					<i class="mdi mdi-account-card-details-outline" title="alias MDI v4"></i>
+					<i class="fa-solid fa-database" title="Font Awesome"></i>
+					<i class="fe-users" title="fe-users (alias a FA)"></i>
+					<i class="fe-zap" title="fe-zap (alias a FA)"></i>
+					<i class="fe-activity" title="fe-activity (menu)"></i>
+					<i class="la la-play-circle-o" title="Line Awesome"></i>
+					<i class="ion ion-ios-star" title="Ionicons"></i>
+					<svg data-feather="wifi" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"></svg>
+				</div>
+
+				<div class="sub-header mt-4">Banderas de pais</div>
+				<div class="d-flex flex-wrap align-items-center" style="gap:8px">
+					<img src="../../decoded/www/assets/images/countries/es.png" alt="es">
+					<img src="../../decoded/www/assets/images/countries/fr.png" alt="fr">
+					<img src="../../decoded/www/assets/images/countries/de.png" alt="de">
+					<img src="../../decoded/www/assets/images/countries/us.png" alt="us">
+					<img src="../../decoded/www/assets/images/countries/gb.png" alt="gb">
+					<img src="../../decoded/www/assets/images/countries/mx.png" alt="mx">
+					<img src="../../decoded/www/assets/images/countries/ar.png" alt="ar">
+					<img src="../../decoded/www/assets/images/countries/br.png" alt="br">
+					<img src="../../decoded/www/assets/images/countries/ni.png" alt="ni">
+				</div>
+			</div>
+		</div>
+
+		<footer class="footer">StreamHub Pro &middot; panel autoalojado &middot; <span id="fecha"></span></footer>
+	</div>
+</div>
+
+<div class="preview-bar">
+	<strong>Vista previa</strong> &middot; estructura y CSS reales del panel
+	<span class="switch">
+		<button id="theme-light" class="on">Claro</button>
+		<button id="theme-dark">Oscuro</button>
+	</span>
+</div>
+
+<script src="../../decoded/www/assets/js/jquery.min.js"></script>
+<script src="../../decoded/www/assets/js/bootstrap.min.js"></script>
+<script src="../../decoded/www/assets/libs/feather/feather.min.js"></script>
+<script src="../../decoded/www/assets/js/app.min.js"></script>
+<script>
+	document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+	if (window.feather) feather.replace({ width: 22, height: 22 });
+
+	// tema claro / oscuro de la propia vista previa
+	var btnLight = document.getElementById('theme-light');
+	var btnDark = document.getElementById('theme-dark');
+	function setTheme(dark) {
+		document.body.classList.toggle('dark', dark);
+		btnLight.classList.toggle('on', !dark);
+		btnDark.classList.toggle('on', dark);
+	}
+	btnLight.addEventListener('click', function () { setTheme(false); });
+	btnDark.addEventListener('click', function () { setTheme(true); });
+
+	// en la vista previa el hover no siempre se ve: los menus abren con clic
+	function toggleMenu(trigger, container) {
+		if (!trigger) return;
+		container.dataset.preview = '1';   // solo los menus de la demo
+		trigger.addEventListener('click', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			var open = container.classList.contains('open');
+			document.querySelectorAll('[data-preview].open').forEach(function (el) { el.classList.remove('open'); });
+			container.classList.toggle('open', !open);
+			var menu = container.querySelector('.dropdown-menu');
+			if (menu) menu.style.display = !open ? 'block' : '';
+		});
+	}
+	document.querySelectorAll('.navigation-menu > li.has-submenu').forEach(function (li) {
+		toggleMenu(li.querySelector('a'), li);
+	});
+	toggleMenu(document.getElementById('noti-toggle'), document.getElementById('noti-toggle').parentElement);
+	toggleMenu(document.getElementById('user-toggle'), document.getElementById('user-toggle').parentElement);
+	document.addEventListener('click', function () {
+		document.querySelectorAll('[data-preview].open').forEach(function (el) {
+			el.classList.remove('open');
+			var m = el.querySelector('.dropdown-menu'); if (m) m.style.display = '';
+		});
+	});
+</script>
+</body>
+</html>
